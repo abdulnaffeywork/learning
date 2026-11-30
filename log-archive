@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#
+# log-archive - Compress a log directory into a timestamped tar.gz archive
+#
+# Usage: log-archive <log-directory> [archive-directory]
+#   archive-directory defaults to ~/log-archives
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: $(basename "$0") <log-directory> [archive-directory]"
+  echo "Example: sudo $(basename "$0") /var/log"
+  exit 1
+}
+
+error() { echo "Error: $1" >&2; exit 1; }
+
+# ---------- Validate input ----------
+[ $# -ge 1 ] || usage
+[ "$1" = "-h" ] || [ "$1" = "--help" ] && usage
+
+LOG_DIR="$1"
+ARCHIVE_DIR="${2:-$HOME/log-archives}"
+
+[ -d "$LOG_DIR" ] || error "'$LOG_DIR' is not a directory"
+[ -r "$LOG_DIR" ] || error "no read permission for '$LOG_DIR' (try sudo)"
+
+mkdir -p "$ARCHIVE_DIR" || error "cannot create '$ARCHIVE_DIR'"
+
+# Resolve absolute paths
+LOG_DIR="$(cd "$LOG_DIR" && pwd)"
+ARCHIVE_DIR="$(cd "$ARCHIVE_DIR" && pwd)"
+
+# Don't let the archive end up inside the directory being archived
+case "$ARCHIVE_DIR/" in
+  "$LOG_DIR"/*) error "archive directory must be outside the log directory" ;;
+esac
+
+# ---------- Create the archive ----------
+TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
+ARCHIVE_NAME="logs_archive_${TIMESTAMP}.tar.gz"
+ARCHIVE_PATH="$ARCHIVE_DIR/$ARCHIVE_NAME"
+HISTORY_FILE="$ARCHIVE_DIR/archive_log.txt"
+
+echo "Archiving $LOG_DIR ..."
+
+# Exit code 1 from GNU tar means "some files changed while being read",
+# which is normal for live logs; anything higher is a real failure.
+rc=0
+tar -czf "$ARCHIVE_PATH" -C "$(dirname "$LOG_DIR")" "$(basename "$LOG_DIR")" 2>/dev/null || rc=$?
+if [ "$rc" -gt 1 ]; then
+  rm -f "$ARCHIVE_PATH"
+  error "tar failed with exit code $rc"
+fi
+
+# ---------- Record the archive ----------
+SIZE="$(du -h "$ARCHIVE_PATH" | cut -f1)"
+echo "$(date '+%Y-%m-%d %H:%M:%S') | $LOG_DIR -> $ARCHIVE_NAME ($SIZE)" >> "$HISTORY_FILE"
+
+echo "Created:   $ARCHIVE_PATH ($SIZE)"
+echo "Logged to: $HISTORY_FILE"
