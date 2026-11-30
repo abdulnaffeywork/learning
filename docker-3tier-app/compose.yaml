@@ -1,0 +1,51 @@
+services:
+  db:
+    build: ./database
+    image: myapp-db
+    secrets:
+      - db-password
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - private
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: myapp-api
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USER: root
+      DATABASE_DB: example
+      DATABASE_PASSWORD: /run/secrets/db-password
+    secrets:
+      - db-password
+    networks:
+      - public
+      - private
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: myapp-web
+    ports:
+      - "3002:80"
+    networks:
+      - public
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  public:
+  private:
+
+volumes:
+  db-data:
+
+secrets:
+  db-password:
+    file: ./db/password.txt
