@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d4559"/>
+    </marker>
+    <style>
+      .t { font-size: 15px; font-weight: bold; fill: #1d2433; }
+      .s { font-size: 12px; fill: #4a5368; }
+      .m { font-size: 11px; fill: #4a5368; font-family: Menlo, monospace; }
+      .lbl { font-size: 11.5px; fill: #3d4559; }
+      .ln { stroke: #3d4559; stroke-width: 1.8; fill: none; marker-end: url(#arr); }
+      .dash { stroke: #8a93a8; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#arr); }
+    </style>
+  </defs>
+
+  <rect width="1100" height="700" fill="#ffffff"/>
+
+  <!-- Browser -->
+  <rect x="40" y="290" width="150" height="90" rx="10" fill="#eef1f8" stroke="#3d4559" stroke-width="1.5"/>
+  <text x="115" y="325" text-anchor="middle" class="t">User / Browser</text>
+  <text x="115" y="348" text-anchor="middle" class="m">task-manager.local</text>
+
+  <!-- Minikube cluster -->
+  <rect x="215" y="30" width="865" height="640" rx="16" fill="#f7f8fc" stroke="#326ce5" stroke-width="2"/>
+  <text x="235" y="58" class="t" fill="#326ce5">Minikube cluster (docker driver)</text>
+
+  <!-- Namespace -->
+  <rect x="232" y="80" width="830" height="570" rx="12" fill="#ffffff" stroke="#326ce5" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="252" y="104" class="t">namespace: task-manager</text>
+
+  <!-- Ingress -->
+  <rect x="248" y="295" width="130" height="80" rx="10" fill="#e3ecff" stroke="#326ce5" stroke-width="1.5"/>
+  <text x="313" y="327" text-anchor="middle" class="t">Ingress</text>
+  <text x="313" y="347" text-anchor="middle" class="s">ingress-nginx</text>
+
+  <!-- Frontend -->
+  <rect x="420" y="250" width="180" height="170" rx="10" fill="#fff6e6" stroke="#e39b16" stroke-width="1.5"/>
+  <text x="510" y="276" text-anchor="middle" class="t">frontend-service</text>
+  <text x="510" y="294" text-anchor="middle" class="s">NodePort :80 (30080)</text>
+  <rect x="440" y="310" width="140" height="92" rx="8" fill="#ffffff" stroke="#e39b16"/>
+  <text x="510" y="332" text-anchor="middle" class="s" font-weight="bold">Deployment: frontend</text>
+  <text x="510" y="352" text-anchor="middle" class="s">Pod: nginx + HTML/JS</text>
+  <text x="510" y="372" text-anchor="middle" class="m">/api/* → backend</text>
+  <text x="510" y="390" text-anchor="middle" class="m">probes: /healthz</text>
+
+  <!-- Backend -->
+  <rect x="640" y="215" width="200" height="240" rx="10" fill="#eafaf1" stroke="#2fae6b" stroke-width="1.5"/>
+  <text x="740" y="241" text-anchor="middle" class="t">backend-service</text>
+  <text x="740" y="259" text-anchor="middle" class="s">ClusterIP :5000</text>
+  <rect x="660" y="272" width="160" height="52" rx="8" fill="#ffffff" stroke="#2fae6b"/>
+  <text x="740" y="293" text-anchor="middle" class="s" font-weight="bold">Pod: backend (Flask)</text>
+  <text x="740" y="312" text-anchor="middle" class="m">replica 1</text>
+  <rect x="660" y="332" width="160" height="52" rx="8" fill="#ffffff" stroke="#2fae6b" stroke-dasharray="4 3"/>
+  <text x="740" y="353" text-anchor="middle" class="s" font-weight="bold">Pod: backend (Flask)</text>
+  <text x="740" y="372" text-anchor="middle" class="m">replica 2 (scaled)</text>
+  <text x="740" y="405" text-anchor="middle" class="m">liveness: /health</text>
+  <text x="740" y="423" text-anchor="middle" class="m">readiness: /ready</text>
+  <text x="740" y="443" text-anchor="middle" class="s">Deployment → ReplicaSet</text>
+
+  <!-- Postgres -->
+  <rect x="880" y="250" width="160" height="170" rx="10" fill="#eef3ff" stroke="#336791" stroke-width="1.5"/>
+  <text x="960" y="276" text-anchor="middle" class="t">postgres-service</text>
+  <text x="960" y="294" text-anchor="middle" class="s">ClusterIP :5432</text>
+  <rect x="895" y="310" width="130" height="92" rx="8" fill="#ffffff" stroke="#336791"/>
+  <text x="960" y="332" text-anchor="middle" class="s" font-weight="bold">Pod: postgres</text>
+  <text x="960" y="352" text-anchor="middle" class="m">postgres:16</text>
+  <text x="960" y="372" text-anchor="middle" class="m">1 replica</text>
+  <text x="960" y="390" text-anchor="middle" class="m">Recreate</text>
+
+  <!-- Storage -->
+  <rect x="880" y="490" width="160" height="70" rx="10" fill="#f3eefe" stroke="#7a52c7" stroke-width="1.5"/>
+  <text x="960" y="518" text-anchor="middle" class="t">postgres-pvc</text>
+  <text x="960" y="538" text-anchor="middle" class="s">1Gi RWO</text>
+  <rect x="880" y="590" width="160" height="50" rx="10" fill="#f3eefe" stroke="#7a52c7" stroke-width="1.5"/>
+  <text x="960" y="612" text-anchor="middle" class="t">postgres-pv</text>
+  <text x="960" y="629" text-anchor="middle" class="m">hostPath /data/...</text>
+
+  <!-- Config -->
+  <rect x="560" y="120" width="160" height="62" rx="10" fill="#fdf2f2" stroke="#c94a4a" stroke-width="1.5"/>
+  <text x="640" y="146" text-anchor="middle" class="t">ConfigMap</text>
+  <text x="640" y="166" text-anchor="middle" class="m">DB_HOST/PORT/NAME</text>
+  <rect x="760" y="120" width="160" height="62" rx="10" fill="#fdf2f2" stroke="#c94a4a" stroke-width="1.5"/>
+  <text x="840" y="146" text-anchor="middle" class="t">Secret</text>
+  <text x="840" y="166" text-anchor="middle" class="m">DB_USER/PASSWORD</text>
+
+  <!-- Arrows: request path -->
+  <path d="M190 335 L246 335" class="ln"/>
+  <text x="203" y="322" text-anchor="middle" class="lbl">1</text>
+  <path d="M378 335 L418 335" class="ln"/>
+  <text x="398" y="325" text-anchor="middle" class="lbl">2</text>
+  <path d="M600 335 L638 335" class="ln"/>
+  <text x="619" y="325" text-anchor="middle" class="lbl">3</text>
+  <path d="M840 335 L878 335" class="ln"/>
+  <text x="859" y="325" text-anchor="middle" class="lbl">4 SQL</text>
+  <path d="M960 420 L960 488" class="ln"/>
+  <text x="970" y="458" class="lbl">mount</text>
+  <path d="M960 560 L960 588" class="ln"/>
+  <text x="970" y="580" class="lbl">binds</text>
+
+  <!-- Arrows: config injection -->
+  <path d="M640 182 L700 270" class="dash"/>
+  <path d="M840 182 L780 270" class="dash"/>
+  <path d="M905 182 L945 248" class="dash"/>
+  <text x="740" y="205" text-anchor="middle" class="lbl">env vars</text>
+
+  <!-- Legend -->
+  <text x="252" y="600" class="s">Solid arrows: request path (Browser → Ingress → frontend → backend → PostgreSQL)</text>
+  <text x="252" y="620" class="s">Dashed arrows: configuration injected from ConfigMap / Secret as environment variables</text>
+</svg>

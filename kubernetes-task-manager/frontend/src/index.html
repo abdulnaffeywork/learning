@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager · Kubernetes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">◆</span> Task Manager</div>
+    <div class="pod-badge" title="Backend pod that answered the last request">
+      served by <code id="podName">—</code>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats">
+      <div class="card stat total"><span class="label">Total</span><span class="value" id="statTotal">0</span></div>
+      <div class="card stat pending"><span class="label">Pending</span><span class="value" id="statPending">0</span></div>
+      <div class="card stat progress"><span class="label">In Progress</span><span class="value" id="statProgress">0</span></div>
+      <div class="card stat done"><span class="label">Completed</span><span class="value" id="statDone">0</span></div>
+    </section>
+
+    <section class="card">
+      <h2>New task</h2>
+      <form id="createForm" class="create-form">
+        <input id="title" type="text" placeholder="Task title" maxlength="200" required />
+        <input id="description" type="text" placeholder="Description (optional)" />
+        <button type="submit" class="btn primary">Add task</button>
+      </form>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Tasks</h2>
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="All">All</button>
+          <button class="chip" data-filter="Pending">Pending</button>
+          <button class="chip" data-filter="In Progress">In Progress</button>
+          <button class="chip" data-filter="Completed">Completed</button>
+        </div>
+      </div>
+      <ul id="taskList" class="task-list"></ul>
+      <p id="empty" class="empty" hidden>No tasks yet. Add one above.</p>
+    </section>
+  </main>
+
+  <footer class="footer">Frontend (nginx) → backend-service (Flask) → postgres-service (PostgreSQL) · namespace <code>task-manager</code></footer>
+  <script src="app.js"></script>
+</body>
+</html>

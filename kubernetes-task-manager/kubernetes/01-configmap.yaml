@@ -1,0 +1,10 @@
+# Non-sensitive configuration, injected into the backend as environment variables.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: task-manager
+data:
+  DB_HOST: postgres-service   # DNS name of the PostgreSQL Service
+  DB_PORT: "5432"
+  DB_NAME: taskdb
