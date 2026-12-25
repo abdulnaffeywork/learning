@@ -1,0 +1,26 @@
+# --- Local-only files (never pushed) ---
+backup/
+ONLINE-LINK.txt
+scripts/local-config.json
+*.zip
+*.tmp
+*.log
+
+
+# --- WordPress runtime files inside wp-content ---
+site/wp-content/upgrade/
+site/wp-content/upgrade-temp-backup/
+site/wp-content/cache/
+site/wp-content/wflogs/
+site/wp-content/uploads/wc-logs/
+site/wp-content/uploads/woocommerce_uploads/
+site/wp-content/uploads/wpcf7_uploads/
+site/wp-content/uploads/rank-math/
+site/wp-content/debug.log
+site/wp-content/advanced-cache.php
+site/wp-content/object-cache.php
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store

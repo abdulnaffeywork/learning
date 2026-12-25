@@ -1,0 +1,2 @@
+# Store every file exactly as-is (no line-ending conversion), so site files are identical on every laptop.
+* -text

@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_wcAdmin_webpackJsonp||=[]).push([[2985],{47712(s,e,n){n.r(e);var t=n(39793);const a=()=>(0,t.jsx)("div",{className:"settings-payments-woocommerce-payments__container",children:(0,t.jsx)("h1",{children:"WooPayments settings"})}),c=a;n.d(e,["SettingsPaymentsWoopayments",0,a,"default",0,c])}}]);

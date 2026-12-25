@@ -1,0 +1,40 @@
+{
+	"name": "woocommerce/product-filter-rating",
+	"title": "Rating Filter",
+	"description": "Let shoppers filter products by rating.",
+	"category": "woocommerce",
+	"keywords": [],
+	"supports": {
+		"interactivity": true,
+		"color": {
+			"background": false,
+			"text": true
+		}
+	},
+	"ancestor": [ "woocommerce/product-filters" ],
+	"usesContext": [
+		"query",
+		"queryId",
+		"collection",
+		"productCollectionLocation",
+		"filterParams",
+		"productFiltersKey"
+	],
+	"attributes": {
+		"className": {
+			"type": "string",
+			"default": ""
+		},
+		"showCounts": {
+			"type": "boolean",
+			"default": false
+		},
+		"minRating": {
+			"type": "string",
+			"default": "0"
+		}
+	},
+	"textdomain": "woocommerce",
+	"apiVersion": 3,
+	"$schema": "https://schemas.wp.org/trunk/block.json"
+}

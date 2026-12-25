@@ -1,0 +1,9 @@
+/* ==========================================================================
+   WP RELATED STYLES
+   ========================================================================== */
+
+/* Hide all admin notices on the Click to Chat settings page. */
+.toplevel_page_click-to-chat .notice,
+.toplevel_page_click-to-chat .update-nag {
+    display: none !important;
+}

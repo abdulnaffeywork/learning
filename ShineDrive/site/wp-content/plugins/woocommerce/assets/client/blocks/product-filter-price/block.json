@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"name": "woocommerce/product-filter-price",
+	"title": "Price Filter",
+	"description": "Let shoppers filter products by price.",
+	"category": "woocommerce",
+	"keywords": [ "WooCommerce" ],
+	"textdomain": "woocommerce",
+	"apiVersion": 3,
+	"ancestor": [ "woocommerce/product-filters" ],
+	"supports": {
+		"interactivity": true,
+		"html": false
+	},
+	"usesContext": [
+		"query",
+		"queryId",
+		"collection",
+		"productCollectionLocation",
+		"filterParams",
+		"productFiltersKey"
+	],
+	"viewScriptModule": "woocommerce/product-filter-price"
+}
