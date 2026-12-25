@@ -161,6 +161,19 @@ if (Test-Path $ssl) {
 	Set-Content -Path $ssl -Value $s -Encoding ASCII -NoNewline
 }
 $xf = $x -replace '\\', '/'
+# PHP 8.3's intl and sodium extensions need helper DLLs that Apache can't find on its own: preload them.
+$xc = "$x\apache\conf\extra\httpd-xampp.conf"
+if (Test-Path $xc) {
+	$t = Get-Content $xc -Raw
+	$t = [regex]::Replace($t, '(?ms)^# ShineDrive PHP helper DLLs\r?\n(LoadFile [^\r\n]*\r?\n)*', '')
+	$dlls = @(Get-ChildItem "$x\php" -Filter 'icu*.dll' | Sort-Object { switch -Regex ($_.Name) { '^icudt' {0} '^icuuc' {1} default {2} } }, Name)
+	$dlls += @(Get-ChildItem "$x\php" -Filter 'libsodium.dll')
+	if ($dlls.Count) {
+		$block = "# ShineDrive PHP helper DLLs`r`n" + (($dlls | ForEach-Object { 'LoadFile "' + ($_.FullName -replace '\\', '/') + '"' }) -join "`r`n") + "`r`n"
+		$t = [regex]::Replace($t, '(?m)^(LoadModule php_module)', ($block -replace '\$', '$$$$') + '$1')
+		Set-Content -Path $xc -Value $t -Encoding ASCII -NoNewline
+	}
+}
 $vh = (Get-Content "$repo\scripts\templates\httpd-shinedrive.conf" -Raw).Replace('{{SITE_PORT}}', "$($cfg.SitePort)").Replace('{{XAMPP}}', $xf)
 Set-Content -Path "$x\apache\conf\extra\httpd-shinedrive.conf" -Value $vh -Encoding ASCII
 New-Item -ItemType Directory -Force "$x\shinedrive-public" | Out-Null
@@ -241,8 +254,22 @@ Save-SdConfig $cfg
 
 # ---------- 8. Database ----------
 Write-Step 'Setting up the database'
-Start-SdMySql $cfg
 $mysql = "$x\mysql\bin\mysql.exe"
+# Start the database and make sure it really answers (restart it if it doesn't).
+function Wait-SdDb {
+	for ($attempt = 1; $attempt -le 3; $attempt++) {
+		Start-SdMySql $cfg
+		for ($i = 0; $i -lt 15; $i++) {
+			$ok = Invoke-Native { & $mysql -u root -h 127.0.0.1 -P $cfg.DbPort -N -e 'SELECT 1;' 2>$null }
+			if ("$ok".Trim() -eq '1') { return }
+			Start-Sleep -Seconds 1
+		}
+		Write-Info "Database not answering yet, restarting it (try $attempt of 3)..."
+		Stop-SdServers $cfg
+	}
+	Stop-WithError "The database did not start. See $x\mysql\data\mysql_error.log"
+}
+Wait-SdDb
 $exists = Invoke-Native { & $mysql -u root -h 127.0.0.1 -P $cfg.DbPort -N -e "SHOW DATABASES LIKE 'shinedrive';" 2>$null }
 $doImport = $true
 if ($exists) {
@@ -253,10 +280,15 @@ if ($exists) {
 	}
 }
 if ($doImport) {
-	Invoke-Native { & $mysql -u root -h 127.0.0.1 -P $cfg.DbPort -e 'DROP DATABASE IF EXISTS shinedrive; CREATE DATABASE shinedrive CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;' }
 	$sql = "$repo\database\shinedrive.sql"
-	cmd /c "`"$mysql`" -u root -h 127.0.0.1 -P $($cfg.DbPort) --default-character-set=utf8mb4 shinedrive < `"$sql`""
-	if ($LASTEXITCODE -ne 0) { Stop-WithError 'Database import failed.' }
+	$imported = $false
+	for ($attempt = 1; $attempt -le 2 -and -not $imported; $attempt++) {
+		if ($attempt -gt 1) { Write-Info 'Import failed, trying once more...'; Wait-SdDb }
+		Invoke-Native { & $mysql -u root -h 127.0.0.1 -P $cfg.DbPort -e 'DROP DATABASE IF EXISTS shinedrive; CREATE DATABASE shinedrive CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;' }
+		cmd /c "`"$mysql`" -u root -h 127.0.0.1 -P $($cfg.DbPort) --default-character-set=utf8mb4 shinedrive < `"$sql`""
+		$imported = ($LASTEXITCODE -eq 0)
+	}
+	if (-not $imported) { Stop-WithError 'Database import failed. Run SETUP again.' }
 	Write-Ok 'Database imported from database\shinedrive.sql'
 } else {
 	Write-Ok 'Kept the existing database'
@@ -269,8 +301,15 @@ Write-Step 'Testing the website'
 Start-SdApache $cfg
 if (-not (Wait-Port $cfg.SitePort 20)) { Stop-WithError "The online-only port $($cfg.SitePort) did not open." }
 $base = if ($cfg.HttpPort -eq 80) { 'http://localhost' } else { "http://localhost:$($cfg.HttpPort)" }
-try { $r = Invoke-WebRequest "$base/shinedrive/" -UseBasicParsing -TimeoutSec 120 } catch { Stop-WithError "The website did not respond: $($_.Exception.Message)" }
-if ($r.StatusCode -ne 200 -or $r.Content -notmatch 'ShineDrive') { Stop-WithError "The website returned an unexpected page (status $($r.StatusCode))." }
+# The very first page load on a new PC can take a few minutes (Windows scans the new files once).
+Write-Info 'Opening the website for the first time (this can take a few minutes)...'
+$r = $null; $lastErr = ''
+for ($try = 1; $try -le 5 -and -not $r; $try++) {
+	try { $r = Invoke-WebRequest "$base/shinedrive/" -UseBasicParsing -TimeoutSec 180 }
+	catch { $lastErr = $_.Exception.Message; Write-Info "Still warming up (try $try of 5)..."; Start-Sleep -Seconds 5 }
+}
+if (-not $r) { Stop-SdServers $cfg; Stop-WithError "The website did not respond: $lastErr. Run SETUP again." }
+if ($r.StatusCode -ne 200 -or $r.Content -notmatch 'ShineDrive') { Stop-SdServers $cfg; Stop-WithError "The website returned an unexpected page (status $($r.StatusCode))." }
 Write-Ok "Website works at $base/shinedrive/"
 Stop-SdServers $cfg
 
